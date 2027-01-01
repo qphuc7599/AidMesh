@@ -91,7 +91,7 @@ def build(dest):
             raise ValueError(p)
         data = Path(p).read_bytes()
         if re.search(
-            rb"(?i)(?:BEGIN [^\n]*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{25}|github_pat_|[A-Z]:\\|/User[s]/|/hom[e]/|@gmail\.com|Bearer\s+[a-z0-9_.-]{20})",
+            rb"(?i)(?:BEGI[N] [^\n]*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{25}|github_pa[t]_|[A-Z]:\\|/User[s]/|/hom[e]/|@gmail\.com|Bearer\s+[a-z0-9_.-]{20})",
             data,
         ):
             raise ValueError("review " + p)
