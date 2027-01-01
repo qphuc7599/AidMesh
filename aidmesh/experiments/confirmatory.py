@@ -129,9 +129,7 @@ def load_confirmatory_registry(path: Path, *, root: Path) -> ConfirmatoryRegistr
         scenarios.append(scenario)
 
     available = {method for scenario in scenarios for method in scenario.methods}
-    scheduled_ids = {
-        load_scenario(scenario.config_path)["scenario_id"] for scenario in scenarios
-    }
+    scheduled_ids = {load_scenario(scenario.config_path)["scenario_id"] for scenario in scenarios}
     comparison_ids: set[str] = set()
     for comparison in value["analysis"]["comparisons"]:
         comparison_id = str(comparison["id"])
@@ -303,12 +301,12 @@ def run_confirmatory_registry(
         scenario_id = load_scenario(scheduled.config_path)["scenario_id"]
         for seed in scheduled.seeds:
             for method in scheduled.methods:
-                run_dir = (
-                    output / registry.registry_id / scenario_id / method / f"seed-{seed:04d}"
-                )
-                if resume and (run_dir / "summary.json").exists() and (
-                    run_dir / "events.jsonl"
-                ).exists():
+                run_dir = output / registry.registry_id / scenario_id / method / f"seed-{seed:04d}"
+                if (
+                    resume
+                    and (run_dir / "summary.json").exists()
+                    and (run_dir / "events.jsonl").exists()
+                ):
                     skipped += 1
                     continue
                 tasks.append(
@@ -343,23 +341,41 @@ def run_confirmatory_registry(
     }
 
 
-def _paired_values(
+def _paired_table(
     frame: pd.DataFrame,
     *,
     treatment: str,
     control: str,
     metric: str,
-) -> np.ndarray:
+) -> pd.Series:
     subset = frame[frame["method"].isin([treatment, control])]
     pivot = subset.pivot(index=["scenario_id", "seed"], columns="method", values=metric)
     if treatment not in pivot or control not in pivot:
         raise RegistryError(
             f"missing paired observations for {treatment} versus {control} on {metric}"
         )
-    values = (pivot[treatment] - pivot[control]).dropna().to_numpy(dtype=float)
-    if len(values) < 2:
-        raise RegistryError("at least two complete paired observations are required")
+    values = pivot[treatment] - pivot[control]
+    if not np.isfinite(values).all() or len(values) < 2:
+        raise RegistryError("at least two complete finite paired observations are required")
     return values
+
+
+def _cluster(pairs):
+    sizes = pairs.groupby(level="seed").size()
+    if (
+        sizes.max() > 1
+        and not sizes.eq(pairs.index.get_level_values("scenario_id").nunique()).all()
+    ):
+        raise RegistryError("unbalanced shared-seed design")
+    if len(sizes) < 2:
+        raise RegistryError("need at least two independent seed clusters")
+    return pairs.groupby(level="seed").mean()
+
+
+def _paired_values(frame, *, treatment, control, metric):
+    return _cluster(
+        _paired_table(frame, treatment=treatment, control=control, metric=metric)
+    ).to_numpy(dtype=float)
 
 
 def _permutation_pvalue(
@@ -392,7 +408,19 @@ def analyze_confirmatory_registry(
 
     if not allow_draft:
         require_frozen(registry)
-    frame = load_run_summaries(input_root)
+    frame = (
+        pd.read_csv(input_root, float_precision="round_trip")
+        if input_root.is_file()
+        else load_run_summaries(input_root)
+    )
+    expected = set()
+    for scenario in registry.scenarios:
+        name = load_scenario(scenario.config_path)["scenario_id"]
+        expected.update(
+            (name, method, seed) for method in scenario.methods for seed in scenario.seeds
+        )
+    if set(frame[["scenario_id", "method", "seed"]].itertuples(index=False, name=None)) != expected:
+        raise RegistryError("registry key coverage mismatch")
     if set(frame["phase"]) != {"confirmatory"}:
         raise RegistryError("analysis input contains non-confirmatory results")
     if frame.duplicated(["scenario_id", "method", "seed"]).any():
@@ -402,6 +430,7 @@ def analyze_confirmatory_registry(
     rng = np.random.default_rng(int(registry.registry_hash[:16], 16))
     rows: list[dict[str, Any]] = []
     p_values: list[float] = []
+    pairs_out, means_out = [], []
     for comparison in analysis["comparisons"]:
         comparison_frame = frame
         registered_scenarios = comparison.get("scenarios")
@@ -413,25 +442,48 @@ def analyze_confirmatory_registry(
                     f"comparison {comparison['id']} has no rows for scenarios {sorted(wanted)}"
                 )
         for metric in comparison["metrics"]:
-            values = _paired_values(
+            pairs = _paired_table(
                 comparison_frame,
                 treatment=str(comparison["treatment"]),
                 control=str(comparison["control"]),
                 metric=str(metric),
             )
+            means = _cluster(pairs)
+            values = means.to_numpy(dtype=float)
+            labels = dict(comparison_id=comparison["id"], metric=metric)
+            pairs_out.append(pairs.rename("delta").reset_index().assign(**labels))
+            means_out.append(means.rename("delta").reset_index().assign(**labels))
+            draw_rng = rng
+            if len(pairs) != len(means):
+                # Use the same starting state for the new cluster calculation.
+                # Advance the shared stream exactly as in the old row-wise analysis.
+                draw_rng = copy.deepcopy(rng)
+                bootstrap(
+                    (pairs.to_numpy(),),
+                    np.mean,
+                    n_resamples=int(analysis["bootstrap_resamples"]),
+                    method="BCa",
+                    rng=rng,
+                )
+                _permutation_pvalue(
+                    pairs.to_numpy(),
+                    alternative=str(comparison["alternative"]),
+                    n_resamples=int(analysis["permutation_resamples"]),
+                    rng=rng,
+                )
             interval = bootstrap(
                 (values,),
                 np.mean,
                 confidence_level=float(analysis["confidence_level"]),
                 n_resamples=int(analysis["bootstrap_resamples"]),
                 method="BCa",
-                rng=rng,
+                rng=draw_rng,
             ).confidence_interval
             p_value = _permutation_pvalue(
                 values,
                 alternative=str(comparison["alternative"]),
                 n_resamples=int(analysis["permutation_resamples"]),
-                rng=rng,
+                rng=draw_rng,
             )
             p_values.append(p_value)
             rows.append(
@@ -445,7 +497,9 @@ def analyze_confirmatory_registry(
                         if registered_scenarios is not None
                         else "ALL"
                     ),
-                    "pairs": len(values),
+                    "pairs": len(pairs),
+                    "n_pairs": len(pairs),
+                    "n_seed_clusters": len(means),
                     "mean_difference": float(np.mean(values)),
                     "ci_low": float(interval.low),
                     "ci_high": float(interval.high),
@@ -461,6 +515,8 @@ def analyze_confirmatory_registry(
     raw_path = output / "confirmatory_run_summaries.csv"
     contrast_path = output / "confirmatory_registered_contrasts.csv"
     frame.to_csv(raw_path, index=False)
+    pd.concat(pairs_out).to_csv(output / "scenario_pairs.csv", index=False)
+    pd.concat(means_out).to_csv(output / "seed_means.csv", index=False)
     pd.DataFrame(rows).to_csv(contrast_path, index=False)
     analysis_manifest = {
         "registry_sha256": registry.registry_hash,
