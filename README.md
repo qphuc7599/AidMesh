@@ -15,7 +15,7 @@ No experiments were rerun to prepare this publication.
 The [earlier source-only Zenodo record](https://zenodo.org/records/23037290)
 has DOI [10.5281/zenodo.23037290](https://doi.org/10.5281/zenodo.23037290).
 That DOI identifies the September source snapshot, **not this expanded evidence
-release**. A DOI for this release must be verified after Zenodo processes it.
+release**. The archive of the source snapshot is distinct from the bulk evidence assets.
 
 ## Inspect the final evidence
 
@@ -26,7 +26,7 @@ release**. A DOI for this release must be verified after Zenodo processes it.
 | Allocation and H3 | [Fixed replication](results/h3_fixed_replication_20260928/summary.json): 640 seed clusters, 5,760 conditions and 34,560 method rows. Weighted-utility loss 2.44768%, one-sided 95% upper bound 2.56112% against a 3% margin. | `scripts/run-h3-fixed-replication-20260928.py` |
 | External validity | [Fixed analysis](results/external_validity_three_family_20260928/fixed_analysis.json): 150 context-seed shards, three families and 12,240 policy rows. Transfer improves over periodic sync in all families, but optimized static placement remains better. | `aidmesh.experiments.independent_trace_campaign` |
 | Protocol baselines | [Summary](results/matched_protocol_baselines_20260910/summary.json): 1,080 runs, nine scenarios, four methods and 30 paired seeds. [Baseline eligibility audit](results/baseline_validation_20260928/audit.json). | `scripts/run-matched-protocol-baselines-20260910.py` |
-| Receipt controller | [Summary](results/matched_receipt_controller_20260910/summary.json): 1,080 runs on 360 matched workloads; lower median delay in all 12 primary cells. | `scripts/run-matched-receipt-controller-20260910.py` |
+| Receipt controller | [Summary](results/matched_receipt_controller_20260910/summary.json): 1,080 runs on 360 matched workloads; receipt priority reduces median delay vs FIFO and ties EDF in all 12 primary cells. | `scripts/run-matched-receipt-controller-20260910.py` |
 | Recovery and staged atomic settlement | [Final settlement](results/geth_eip7825_atomic100_attackmatrix_final4_20260910/summary.json): 100 vouchers, 50 ACCEPT and 50 RECLAIM, ten lock-only stages and one finalizer; credits 100/50; replay and incomplete finalize revert. | `scripts/run-integrated-recovery-batch.py` and settlement audit scripts |
 | Proofs and aggregate certificates | [Timings and controls](results/geth_eip7825_atomic100_attackmatrix_final4_20260910/aggregate_pipeline_benchmark.json): 100 trials per committee profile and 300 rejected certificate mutations. | `scripts/benchmark-final-aggregate-pipeline-20260910.py` |
 | Formal obligations | [Portfolio](results/postreview_formal_20260910/portfolio.json): 14 safe Tamarin lemmas, four Z3 conditions and six unsafe counterexamples, with bounded TLC/refinement evidence. | `formal/`, `aidmesh/formal/`, `scripts/check-*.py` |
