@@ -52,6 +52,7 @@ class Site:
         risk_ledger: RiskRightsLedger | None = None,
         release_store: ReleaseStateStore | None = None,
         clock_skew: int = 0,
+        trusted_header_hash: str | None = None,
     ) -> None:
         if site_id not in header.authorized_sites:
             raise ValidationError("site is not authorized by the campaign header")
@@ -60,6 +61,9 @@ class Site:
         if risk_ledger is not None and risk_ledger.domain != header.domain:
             raise ValidationError("risk ledger belongs to another safety domain")
         self.site_id = site_id
+        if trusted_header_hash is not None and trusted_header_hash != header.header_hash:
+            raise ValidationError("campaign header differs from trusted pin")
+        self._pinned_header_hash = header.header_hash
         self.header = header
         self.inventory = inventory
         self.risk_ledger = risk_ledger
@@ -84,6 +88,8 @@ class Site:
         )
 
     def _validate_voucher(self, voucher: Voucher, tick: int) -> None:
+        if self.header.header_hash != self._pinned_header_hash:
+            raise ValidationError("campaign header changed after initialization")
         if voucher.domain != self.header.domain:
             raise ValidationError("voucher uses a stale or foreign safety domain")
         if voucher.risk_cell != self.header.risk_cell:
