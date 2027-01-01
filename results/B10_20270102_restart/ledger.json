@@ -1,0 +1,181 @@
+{
+  "events": [
+    {
+      "kind": "cap",
+      "cap_id": "pool",
+      "amount": 4,
+      "event_id": "0"
+    },
+    {
+      "kind": "authorize",
+      "entitlement": "ee20a01fb94434551d216cb2d10e6a0c9507f5441d5830be36ec902e23f6bd46",
+      "value": 3,
+      "release_id": "r1",
+      "mode": "quorum",
+      "slot": "65299a04058e53e17a0951a3892e30c60821ea7976934967cbf9fa3d8a9abd2d",
+      "event_id": "1"
+    },
+    {
+      "kind": "intent",
+      "release_id": "r1",
+      "event_id": "2"
+    },
+    {
+      "kind": "ambiguous",
+      "release_id": "r1",
+      "event_id": "3"
+    },
+    {
+      "kind": "epoch_boundary",
+      "event_id": "4"
+    },
+    {
+      "kind": "authorize",
+      "mode": "fallback",
+      "entitlement": "ee20a01fb94434551d216cb2d10e6a0c9507f5441d5830be36ec902e23f6bd46",
+      "slot": "4bad6555d9032c94f739951b4c9df84574fa3268c8e1377405bf0bc7c401167e",
+      "value": 3,
+      "release_id": "077e64fb976637323a3c8eec7631f32ceeeff69f0bfecf3a2232151dd9f93cbd",
+      "cap_id": "pool",
+      "charged": 3,
+      "debit_id": "2ba9cde44d430f08123faaab4fd766463e4673bd7bb96a851fbdeb1bc99fa2f4",
+      "event_id": "5"
+    },
+    {
+      "kind": "override",
+      "release_id": "077e64fb976637323a3c8eec7631f32ceeeff69f0bfecf3a2232151dd9f93cbd",
+      "event_id": "6"
+    },
+    {
+      "kind": "delivered",
+      "release_id": "077e64fb976637323a3c8eec7631f32ceeeff69f0bfecf3a2232151dd9f93cbd",
+      "event_id": "7"
+    },
+    {
+      "kind": "receipt",
+      "release_id": "077e64fb976637323a3c8eec7631f32ceeeff69f0bfecf3a2232151dd9f93cbd",
+      "event_id": "8"
+    },
+    {
+      "kind": "delivered",
+      "release_id": "r1",
+      "event_id": "9"
+    },
+    {
+      "kind": "receipt",
+      "release_id": "r1",
+      "event_id": "10"
+    }
+  ],
+  "prefix": [
+    {
+      "prefix": 1,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 0,
+      "issued_cap": 4,
+      "unresolved_intents": 0,
+      "remaining": 4
+    },
+    {
+      "prefix": 2,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 0,
+      "issued_cap": 4,
+      "unresolved_intents": 0,
+      "remaining": 4
+    },
+    {
+      "prefix": 3,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 0,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 4
+    },
+    {
+      "prefix": 4,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 0,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 4
+    },
+    {
+      "prefix": 5,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 0,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 4
+    },
+    {
+      "prefix": 6,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 0,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 1
+    },
+    {
+      "prefix": 7,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 3,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 2,
+      "remaining": 1
+    },
+    {
+      "prefix": 8,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 3,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 1
+    },
+    {
+      "prefix": 9,
+      "physical_duplicate_value": 0,
+      "conservative_duplicate_value": 3,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 1,
+      "remaining": 1
+    },
+    {
+      "prefix": 10,
+      "physical_duplicate_value": 3,
+      "conservative_duplicate_value": 3,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 0,
+      "remaining": 1
+    },
+    {
+      "prefix": 11,
+      "physical_duplicate_value": 3,
+      "conservative_duplicate_value": 3,
+      "charged": 3,
+      "issued_cap": 4,
+      "unresolved_intents": 0,
+      "remaining": 1
+    }
+  ],
+  "blocked": [
+    "before commit",
+    "wrong link",
+    "retry after restart",
+    "budget",
+    "wrong journal key",
+    "truncated journal",
+    "missing journal"
+  ],
+  "successful_workers": 1
+}
