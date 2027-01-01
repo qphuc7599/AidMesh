@@ -1,0 +1,30 @@
+{
+  "start": "2027-01-01T18:27:55.131170+00:00",
+  "code": "f5791076f2123f0f8e5de33477a7641aa47450e3",
+  "prereg": "4f55186af01677be7faec858214743a3f007fdc8",
+  "input": "2b2d347034fe5251d65517b116649109417b3ab06f1439a65ce038f78f566eaf",
+  "workers": 4,
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "ram_bytes": 16873545728,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "end": "2027-01-01T18:28:12.142133+00:00",
+  "profiles": 540,
+  "errors": 0,
+  "matches": {
+    "fixed_sets_identical": 464,
+    "levels_identical": 464,
+    "ratios_identical": 464,
+    "allocation_identical": 464,
+    "minimum_match": 540,
+    "utility_match": 540,
+    "fulfillment_match": 540
+  },
+  "changes": {
+    "changed_stages": 76,
+    "changed_levels": 0,
+    "changed_vector": 0,
+    "changed_matrix": 0
+  }
+}
