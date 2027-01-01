@@ -1,0 +1,2 @@
+# Synchronization sensitivity
+Core synthetic 30 seeds 1703191000..1029 reused across partitions 6,12,24,36,48 h, intervals 0.5,1,2,3,6,12,24 h. First merge exactly on reconnect, before request at same tick. Follow T13 instantaneous global union. Count useful rounds with at least one newly propagated copy, tag bytes, coverage, physical duplicates, settled per generated. One transferable reference per partition per seed (150), 1050 seen-tag runs. Report paired mean differences and descriptive seed intervals using 10000 draws RNG 1703200000. Retain all sign regions.
