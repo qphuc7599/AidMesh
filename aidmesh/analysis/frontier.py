@@ -38,18 +38,23 @@ def hypervolume_2d(points: list[tuple[float, float]], *, reference_exposure: flo
         if exposure >= reference_exposure:
             break
         best = max(best, completion)
-        next_exposure = (
-            ordered[index + 1][0] if index + 1 < len(ordered) else reference_exposure
-        )
+        next_exposure = ordered[index + 1][0] if index + 1 < len(ordered) else reference_exposure
         segment = min(next_exposure, reference_exposure) - exposure
         if segment > 0:
             area += segment * best
     return area
 
 
-def load_frontier_frame(frame: pd.DataFrame) -> pd.DataFrame:
+def load_frontier_frame(
+    frame: pd.DataFrame, *, endpoint: str = "duplicate_exposure"
+) -> pd.DataFrame:
     """Extract frontier scenario rows and annotate cap and quorum family."""
 
+    if (
+        endpoint not in {"duplicate_exposure", "physical_duplicate_exposure"}
+        or endpoint not in frame
+    ):
+        raise ValueError("missing or invalid exposure endpoint")
     rows = []
     for _, row in frame.iterrows():
         match = FRONTIER_PATTERN.match(str(row["scenario_id"]))
@@ -63,8 +68,9 @@ def load_frontier_frame(frame: pd.DataFrame) -> pd.DataFrame:
                 "cap": int(match.group("cap")),
                 "quorum_family": f"K{int(match.group('K'))}q{int(match.group('q'))}",
                 "completion_rate": float(row["completion_rate"]),
-                "duplicate_exposure": float(row["duplicate_exposure"]),
-                "exposure_cap_ratio": float(row["exposure_cap_ratio"]),
+                "endpoint": endpoint,
+                "duplicate_exposure": float(row[endpoint]),
+                "exposure_cap_ratio": float(row[endpoint]) / int(match.group("cap")),
             }
         )
     if not rows:
@@ -72,13 +78,18 @@ def load_frontier_frame(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def per_seed_hypervolume(frontier: pd.DataFrame) -> pd.DataFrame:
+def per_seed_hypervolume(frontier: pd.DataFrame, *, caps=None) -> pd.DataFrame:
     """One hypervolume per (quorum family, method, seed) over the cap grid."""
 
     max_cap = float(frontier["cap"].max())
     records = []
     grouped = frontier.groupby(["quorum_family", "method", "seed"], sort=True)
-    expected_caps = set(frontier["cap"].unique())
+    expected_caps = set(caps if caps is not None else frontier["cap"].unique())
+    if (
+        frontier.duplicated(["quorum_family", "method", "seed", "cap"]).any()
+        or not np.isfinite(frontier[["duplicate_exposure", "completion_rate"]]).all().all()
+    ):
+        raise ValueError("duplicate or invalid frontier point")
     for (family, method, seed), group in grouped:
         if set(group["cap"]) != expected_caps:
             raise ValueError(
@@ -117,7 +128,9 @@ def paired_hypervolume_contrasts(
         pivot = group.pivot(index="seed", columns="method", values="hypervolume")
         if treatment not in pivot or control not in pivot:
             raise ValueError(f"missing methods for family {family}")
-        differences = (pivot[treatment] - pivot[control]).dropna().to_numpy(dtype=float)
+        differences = (pivot[treatment] - pivot[control]).to_numpy(dtype=float)
+        if not np.isfinite(differences).all():
+            raise ValueError("unpaired or nonfinite hypervolume")
         if len(differences) < 2:
             raise ValueError(f"not enough paired seeds for family {family}")
         interval = bootstrap(
