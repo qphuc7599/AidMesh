@@ -55,3 +55,6 @@ Field safety, personhood, enrollment correctness, coercion resistance, malware b
 the client process, physical observation, ethical correctness of policy weights, and
 humanitarian impact are not established by this artifact.
 
+
+## Campaign window enforcement
+Provision the site with an independently authenticated trusted_header_hash. If it is omitted, the caller must authenticate the initial header. The site pins its canonical digest and checks it again at each request and release. A new authorized header requires new provisioning. The site trusts the clock supplying tick, with explicitly configured nonnegative skew. Acceptance is inclusive from start_tick minus skew to end_tick plus skew. Earlier witness authorization does not grandfather a late redemption. The local callbacks in scripts/time_windows.py are fixtures. Run python -m scripts.time_windows NEW_OUTPUT for the 25 controls. In AidMeshSemanticAuthorizationGateway, deadlineBlock must be future at open, permits staging and finalization through that block, and permits expiry cancellation later. This governs the batch lifecycle. Block height does not attest to campaign time.
