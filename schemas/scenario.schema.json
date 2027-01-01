@@ -40,6 +40,7 @@
       "properties": {
         "mobility_family": {"enum": ["clustered", "staff_ferry", "sparse", "trace"]},
         "partition_us": {"type": "integer", "minimum": 0},
+        "outage_profile": {"enum": ["independent", "cluster", "isolated", "zero", "matched_iid"]},
         "bandwidth_bps": {"type": "integer", "minimum": 1},
         "buffer_bytes": {"type": "integer", "minimum": 1},
         "loss": {"type": "number", "minimum": 0, "maximum": 1},

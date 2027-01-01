@@ -200,12 +200,19 @@ def _initial_rights(config: dict[str, Any]) -> dict[str, int]:
 
 def _reachable_witnesses(config: dict[str, Any], attempt: Attempt) -> tuple[int, ...]:
     quorum = config["quorum"]
+    network = config["network"]
+    mode = network.get("outage_profile", "independent")
+    interrupted = attempt.created_us < network["partition_us"]
+    if mode == "zero" or (interrupted and mode == "isolated"):
+        return ()
+    prob = quorum["witness_availability"]
+    if interrupted and mode == "matched_iid":
+        prob *= len(range(attempt.site % 3, quorum["K"], 3)) / quorum["K"]
     available = []
     for witness in range(quorum["K"]):
-        if (
-            _uniform(config["seed"], "witness", attempt.request_id, witness)
-            < quorum["witness_availability"]
-        ):
+        if interrupted and mode == "cluster" and witness % 3 != attempt.site % 3:
+            continue
+        if _uniform(config["seed"], "witness", attempt.request_id, witness) < prob:
             available.append(witness)
     return tuple(available)
 
@@ -288,6 +295,13 @@ def _settlement(
     return settled, payload * copies, copies
 
 
+def _donor_reachable(network, attempt, donor):
+    mode = network.get("outage_profile", "independent")
+    if mode == "independent" or attempt.created_us >= network["partition_us"]:
+        return True
+    return mode in ("cluster", "matched_iid") and int(donor.split("-")[-1]) % 3 == attempt.site % 3
+
+
 def _try_transfer(
     config: dict[str, Any], ledger: RiskRightsLedger, destination: str, attempt: Attempt
 ) -> bool:
@@ -309,6 +323,8 @@ def _try_transfer(
     snapshot = ledger.snapshot()
     donors = sorted(snapshot.balances, key=lambda pair: (-pair[1], pair[0]))
     for donor, balance in donors:
+        if not _donor_reachable(config["network"], attempt, donor):
+            continue
         if donor == destination or balance <= attempt.value:
             continue
         needed = attempt.value - ledger.balance(destination)
@@ -327,9 +343,7 @@ def _try_transfer(
     return False
 
 
-def _synchronize_seen_tags(
-    site_seen: set[tuple[int, str]], *, sites: int
-) -> tuple[int, int]:
+def _synchronize_seen_tags(site_seen: set[tuple[int, str]], *, sites: int) -> tuple[int, int]:
     """Replicate every locally seen Wang tag to all sites.
 
     The byte count is a lower bound on tag payload only: one 32-byte tag for
