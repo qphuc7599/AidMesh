@@ -1,0 +1,16 @@
+{
+  "code": "f30a6f6360cd79a38c39fa7a4745818430fd0267",
+  "prereg": "9e5daf8c61ae5ab33ad534ffeef4701571811c10",
+  "start": "2027-01-01T18:40:50.525081+00:00",
+  "inputs": {
+    "bow_primary_runs.csv": "f4b7112de46814445d20c88d3308488af29f2f63661b6c2c0b190243ac49de93"
+  },
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-01T18:40:56.879543+00:00",
+  "actual": 60,
+  "seeds": 30
+}
