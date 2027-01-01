@@ -1,0 +1,15 @@
+{
+  "code": "7a4009038059021d8633738dc08fa9153443baf1",
+  "prereg": "8859e16881489a6f4ca4bc5ea9bc02f032df2ee2",
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "ram_bytes": 16873545728,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "workers": 4,
+  "command": "python -m scripts.outage NEW_OUTPUT 4",
+  "start": "2027-01-01T18:13:26.496638+00:00",
+  "core": "6bf0dc52a05d747769f3555742b6ef6ed360c5a102a6ff5733484514aba2054e",
+  "end": "2027-01-01T18:22:07.212509+00:00",
+  "actual": 750
+}
