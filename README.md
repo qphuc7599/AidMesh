@@ -109,3 +109,10 @@ External contact datasets remain with their providers. See
 [DATA_SOURCES.md](DATA_SOURCES.md) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md).
 Research source and original fixtures retain Apache-2.0. Synthetic enrollment
 secrets and test keys are intentionally public and must never be used in production.
+
+## B8 local authorization and transport
+The dtn7-rs 0.21.0 archive is pinned by SHA-512 in scripts/bootstrap-dtn7rs-testbed.ps1. The benchmark compares dtnd, dtnsend and dtnrecv against those bytes. SHA-256 separately identifies the old packet experiment, canonical intent digest and payload checks. The earlier paired component sums are distinct from this outer-clock test.
+
+Set AIDMESH_SOLC to the local 0.8.36 compiler, restore the input proof file specified in configs/todo_202701/B8/design.md and the pinned testbed under INPUT_ROOT/tmp. Run python -m scripts.intent_path INPUT_ROOT NEW_OUTPUT NEW_SCRATCH from Windows with WSL and aggregate benchmark dependencies. No external RPC. Results under results/B8_20270102_path1 include 3 warmups and 15 measured runs. Median/p95 seconds are 11.96/12.12, 12.74/12.95 and 13.56/13.79 for 4/3, 7/5 and 10/7. Five observations per profile make tail estimates descriptive.
+
+Each trial verifies an existing synthetic Groth16 proof on PyEVM. The experiment maps its proof domain to the campaign label and uses a fixture item and site. It signs the protocol intent, checks the aggregate before a synthetic fsynced claim and sends a signed receipt including individual shares and the 166-byte aggregate. The receiver compares bytes to the expected canonical packet before checking the same structured receipt and signature. This is a matched test harness, not an independent gateway decoder. The outer timing includes the delayed relay and cold daemon startup, excluding proof creation and committee setup. Measured packet bytes exclude link overhead. No application retries. No physical device, fault tolerance or settlement measurement is implied.

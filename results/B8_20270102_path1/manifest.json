@@ -1,0 +1,44 @@
+{
+  "start": "2027-01-01T18:34:15.605661+00:00",
+  "code": "face69d5e7e9a3e3a432776c666be604e28e31fe",
+  "prereg": "b7bfcc6",
+  "input": "c8817a2c486fb0b9a6b44a30dbf87d78a93d413e990c2726db8f099ce5bcb986",
+  "archive_sha512": "fcd58cbbd4537054ddf7bee9d6276795c627a89970e53b87251fb4d26033248926504c038b368f4856a26290058d8279f4a43dca6818ec4114ceaf6cfdb25379",
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "ram_bytes": 16873545728,
+  "setup_ms": {
+    "evm": 3816.1393000000317,
+    "4": 1538.8590999996268,
+    "7": 2696.8518999997286,
+    "10": 3873.28559999969
+  },
+  "transport": "3 WSL processes, 3s delayed relay, no app retry",
+  "end": "2027-01-01T18:38:21.482881+00:00",
+  "actual": 18,
+  "summary": {
+    "4": {
+      "n": 5,
+      "median_p95_ms": [
+        11964.8549,
+        12121.90124
+      ]
+    },
+    "7": {
+      "n": 5,
+      "median_p95_ms": [
+        12738.5896,
+        12953.49402
+      ]
+    },
+    "10": {
+      "n": 5,
+      "median_p95_ms": [
+        13564.6302,
+        13788.756360000001
+      ]
+    }
+  }
+}
