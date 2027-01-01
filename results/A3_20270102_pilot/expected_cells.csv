@@ -1,0 +1,8 @@
+context,seed,policy
+invs13,1703021000,online_only
+invs13,1703021000,seen_1h
+invs13,1703021000,seen_6h
+invs13,1703021000,equal_static
+invs13,1703021000,optimized_static
+invs13,1703021000,adatransfer
+invs13,1703021000,reclaimable_transfer_v2

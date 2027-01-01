@@ -1,0 +1,8 @@
+context,seed,policy,transfers,delivered_transfers,accepted_transfers,reclaimed,locked_value
+invs13,1703021000,online_only,0,0,0,0,0
+invs13,1703021000,seen_1h,0,0,0,0,0
+invs13,1703021000,seen_6h,0,0,0,0,0
+invs13,1703021000,equal_static,0,0,0,0,0
+invs13,1703021000,optimized_static,0,0,0,0,0
+invs13,1703021000,adatransfer,2,0,0,0,2
+invs13,1703021000,reclaimable_transfer_v2,0,0,0,0,0
