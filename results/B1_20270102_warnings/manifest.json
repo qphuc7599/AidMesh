@@ -1,0 +1,25 @@
+{
+  "start": "2027-01-01T18:38:31.183098+00:00",
+  "code": "67937cba1f33ec4b7f949bcf087c223fb0a954e3",
+  "host": "lab-win-01",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "prereg": "eb67a42",
+  "registry": "3d0059e32a7f08f67c8ecc17bd9cba3960fd748b5dcd5a898ab822bb79fb4da6",
+  "workers": 4,
+  "inputs": {
+    "configs/confirmatory/core_w08_p24.yaml": "6bf0dc52a05d747769f3555742b6ef6ed360c5a102a6ff5733484514aba2054e",
+    "configs/confirmatory/wit_06.yaml": "5576b5669e331e6b0965c1051720588c2563e8b9fc982754de936b9d6275501e",
+    "configs/confirmatory/wit_07.yaml": "7acec336891f56289ed071c9f5b888c1eb6e224d83989333ec10b2d03cf0f8b6",
+    "configs/confirmatory/wit_09.yaml": "42d002d5b2f71b69979c1d405574805a94ffe71e0f39a885519003ca536b3696",
+    "configs/confirmatory/part_06h.yaml": "ce9f5045f9dfb127ae6d0058b4e21efb5be4d824d596f1e639908d229d1d3355",
+    "configs/confirmatory/part_48h.yaml": "378533f49e9945b5c88286a93410cddfbc3940f4e315ec37d5f5c27daf5f901d",
+    "configs/confirmatory/part_60h.yaml": "51f6ba0f6ee7b55074e3f0e628a969359b2b891ff46f679d8ae58b4ffe1695c8",
+    "configs/confirmatory/adv_05.yaml": "2ffd6dacc57401f66d771e1a7e27181492c191988d333e2b9b377a2dbcaed44b",
+    "configs/confirmatory/adv_30.yaml": "f91a72763a7912854a2e46d305245c0348bf4277001f121249c4919c23e90861"
+  },
+  "end": "2027-01-01T18:41:30.076895+00:00",
+  "actual": 1740
+}

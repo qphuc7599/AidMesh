@@ -327,9 +327,7 @@ def _try_transfer(
     return False
 
 
-def _synchronize_seen_tags(
-    site_seen: set[tuple[int, str]], *, sites: int
-) -> tuple[int, int]:
+def _synchronize_seen_tags(site_seen: set[tuple[int, str]], *, sites: int) -> tuple[int, int]:
     """Replicate every locally seen Wang tag to all sites.
 
     The byte count is a lower bound on tag payload only: one 32-byte tag for
@@ -355,6 +353,8 @@ def run_experiment(
     experiment_id: str = "E1",
     raw_path: Path | None = None,
     software_commit: str = "workspace-unversioned",
+    warning_policy: bool = False,
+    warning_stats: dict | None = None,
     settlement_mode: str = "abstract",
     trace_path: Path | None = None,
 ) -> ExperimentResult:
@@ -378,6 +378,10 @@ def run_experiment(
         software_commit,
     )
     attempts = _world(config)
+    if warning_policy:
+        from aidmesh.simulator.warnings import PriorVotes
+
+        warning = PriorVotes(config["quorum"]["K"], config["quorum"]["registered_f"])
     effective_config = config
     if method == "optimized_static_placement":
         effective_config = {
@@ -475,6 +479,7 @@ def run_experiment(
             path = "online"
         else:
             signers = 0
+            prior_votes = []
             for witness in _reachable_witnesses(config, attempt):
                 decision_key = (attempt.nullifier, witness)
                 prior = witness_decisions.get(decision_key)
@@ -484,14 +489,22 @@ def run_experiment(
                     signers += 1
                 elif prior == request_digest or byzantine:
                     signers += 1
+                elif warning_policy:
+                    prior_votes.append((witness, prior))
             if signers >= config["quorum"]["q"]:
                 path = "quorum"
                 quorum_certificates.setdefault(attempt.nullifier, set()).add(request_digest)
             elif method not in {"aidmesh_quorum_only"} and config["fallback"]["enabled"]:
                 site_id = f"site-{service_site}"
                 transferable = method == "aidmesh_transferable_rights"
-                can_pay = ledger.balance(site_id) >= attempt.value
-                if not can_pay and transferable:
+                blocked = warning_policy and warning.evaluate(
+                    (config["scenario_id"], attempt.nullifier, request_digest),
+                    attempt.created_us,
+                    min(attempt.deadline_us, attempt.created_us + config["quorum"]["timeout_us"]),
+                    prior_votes,
+                )
+                can_pay = not blocked and ledger.balance(site_id) >= attempt.value
+                if not blocked and not can_pay and transferable:
                     can_pay = _try_transfer(config, ledger, site_id, attempt)
                 if can_pay:
                     before = ledger.balance(site_id)
@@ -632,6 +645,26 @@ def run_experiment(
     if method.startswith("aidmesh_") and exposure > snapshot.debited_total:
         raise AssertionError("duplicate exposure exceeded consumed fallback risk rights")
 
+    if warning_stats is not None:
+        audit = warning.audit if warning_policy else []
+        assessed = [
+            (
+                count,
+                size,
+                block,
+                any(r.released_us <= t for r in released_by_nullifier.get(tag, ())),
+            )
+            for tag, t, count, size, block in audit
+        ]
+        warning_stats.update(
+            remaining=config["fallback"]["total_rights"] - snapshot.debited_total,
+            warning_bytes=sum(a[1] for a in assessed),
+            fallback_candidates=len(assessed) if warning_policy else None,
+            blocked=sum(a[2] for a in assessed),
+            blocked_without_delivery=sum(a[2] and not a[3] for a in assessed),
+            notices_after_delivery=sum(a[0] for a in assessed if a[3]),
+            notices_without_delivery=sum(a[0] for a in assessed if not a[3]),
+        )
     settled = [release for release in releases if release.settled_us is not None]
     delays = [release.settled_us - release.released_us for release in settled]
     horizon = config["analysis_horizon_us"]
