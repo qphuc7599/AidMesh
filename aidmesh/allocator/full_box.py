@@ -70,7 +70,7 @@ def _basis(candidates, c):
     return selected, x, [dual.get(i, F(0)) for i in range(len(c))]
 
 
-def certified_lp(c, ub, rhs, eq, values, bounds):
+def certified_lp(c, ub, rhs, eq, values, bounds, *, _retry=False):
     """Minimize a rational LP and recover an exact primal/dual basis certificate."""
     c = list(map(F, c))
     ub = [list(map(F, a)) for a in ub]
@@ -128,7 +128,19 @@ def certified_lp(c, ub, rhs, eq, values, bounds):
             candidates.append((unit, upper, False, float(result.upper.marginals[j]), f"upper:{j}"))
     # Nonzero dual rows first usually recover the optimal HiGHS basis; remaining
     # tight rows complete a degenerate basis without changing the optimum face.
-    candidates.sort(key=lambda item: (abs(item[3]) <= 1e-10, -abs(item[3]), item[4]))
+    candidates.sort(
+        key=lambda item: (
+            abs(item[3]) <= 1e-10,
+            -abs(item[3]),
+            abs(
+                sum(float(a) * v for a, v in zip(item[0], approximate, strict=True))
+                - float(item[1])
+            )
+            if _retry and abs(item[3]) <= 1e-10
+            else 0,
+            item[4],
+        )
+    )
     selected, x, multipliers = _basis(candidates, c)
     bad_ub = [
         (i, _dot(a, x), b) for i, (a, b) in enumerate(zip(ub, rhs, strict=True)) if _dot(a, x) > b
@@ -143,6 +155,8 @@ def certified_lp(c, ub, rhs, eq, values, bounds):
         for i, (v, (lower, upper)) in enumerate(zip(x, bounds, strict=True))
         if (lower is not None and v < lower) or (upper is not None and v > upper)
     ]
+    if (bad_ub or bad_eq or bad_bounds) and not _retry:
+        return certified_lp(c, ub, rhs, eq, values, bounds, _retry=True)
     if bad_ub or bad_eq or bad_bounds:
         raise ArithmeticError(
             f"exact simplex returned infeasible solution: "
