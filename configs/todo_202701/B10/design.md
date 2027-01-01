@@ -1,0 +1,2 @@
+# Cross-epoch charge guard
+Deterministic SQLite integration fixture. One issuer, protected stable opaque entitlement, value three and budget four. Persist the old release slot and ambiguity, restart, require an authenticated binding of old and new slots, reserve the full reissue value before any subsequent action. Two simultaneous attempts must cause one claim at most. Audit late delivery, retry, wrong linkage, missing/torn state and rollback limits. No seed or statistical inference. Report every prefix and keep synthetic traces only.
