@@ -10,54 +10,67 @@ from fractions import Fraction as F
 
 import numpy as np
 from scipy.optimize import linprog
-from sympy import Matrix, Rational
+
 
 from aidmesh.allocator.progressive_fill import normalize_problem
 
 
-def _sp(v: F) -> Rational:
-    value = F(v)
-    return Rational(value.numerator, value.denominator)
-
-
 def _dot(a, b):
-    return sum((x * y for x, y in zip(a, b, strict=True)), F(0))
+    return sum((x * y for x, y in zip(a, b, strict=True) if x and y), F(0))
 
 
-def _dual_bottlenecks(c, ub, rhs, eq, values, bounds, active, services, solution, level):
-    """Use HiGHS only to select a supported exact bottleneck face.
-
-    The optimum and selected tightness are checked against the exact-simplex
-    solution. If numerical dual recovery is inconclusive, the caller falls back
-    to exact per-group maximization.
-    """
-    result = linprog(
-        np.asarray(c, dtype=float),
-        A_ub=np.asarray(ub, dtype=float),
-        b_ub=np.asarray(rhs, dtype=float),
-        A_eq=np.asarray(eq, dtype=float) if eq else None,
-        b_eq=np.asarray(values, dtype=float) if eq else None,
-        bounds=[
-            (
-                None if lower is None else float(lower),
-                None if upper is None else float(upper),
-            )
-            for lower, upper in bounds
-        ],
-        method="highs",
-    )
-    if not result.success or abs(float(result.fun) - float(_dot(c, solution))) > 1e-7:
-        return []
-    service_rows = len(active)
-    marginals = result.ineqlin.marginals[-service_rows:]
-    return [
-        g
-        for g, m in zip(sorted(active), marginals, strict=True)
-        if abs(float(m)) > 1e-9 and _dot(services[g], solution[:-1]) == level
-    ]
+def _dual_bottlenecks(cert, active):
+    """Any strictly supported service row binds on the entire optimal face."""
+    offset = len(cert["A_ub"]) - len(active)
+    dual = dict(zip(cert["basis"], map(F, cert["basis_dual"]), strict=True))
+    return [g for i, g in enumerate(sorted(active)) if dual.get(f"ub:{offset + i}", 0) < 0]
 
 
-def certified_lp(c, ub, rhs, eq, values, bounds):
+def _basis(candidates, c):
+    """Exact sparse echelon basis. Track row operations for the dual."""
+    rows = {}
+    selected = []
+
+    def subtract(a, b, t):
+        for j, v in b.items():
+            a[j] = a.get(j, 0) - t * v
+            if not a[j]:
+                del a[j]
+
+    for item in candidates:
+        a = {j: v for j, v in enumerate(item[0]) if v}
+        y = {len(selected): F(1)}
+        for j, (b, z) in rows.items():
+            if j in a:
+                t = a[j]
+                subtract(a, b, t)
+                subtract(y, z, t)
+        if not a:
+            continue
+        j = min(a)
+        v = a[j]
+        rows[j] = ({k: q / v for k, q in a.items()}, {k: q / v for k, q in y.items()})
+        selected.append(item)
+        if len(rows) == len(c):
+            break
+    if len(rows) != len(c):
+        raise ArithmeticError("incomplete rational basis")
+    x = [F(0)] * len(c)
+    for j, (a, y) in reversed(rows.items()):
+        x[j] = sum(v * selected[k][1] for k, v in y.items()) - sum(v * x[k] for k, v in a.items())
+    obj = {j: v for j, v in enumerate(c) if v}
+    dual = {}
+    for j, (a, y) in rows.items():
+        if j in obj:
+            t = obj[j]
+            subtract(obj, a, t)
+            subtract(dual, y, -t)
+    if obj:
+        raise ArithmeticError("stationarity")
+    return selected, x, [dual.get(i, F(0)) for i in range(len(c))]
+
+
+def certified_lp(c, ub, rhs, eq, values, bounds, *, _retry=False):
     """Minimize a rational LP and recover an exact primal/dual basis certificate."""
     c = list(map(F, c))
     ub = [list(map(F, a)) for a in ub]
@@ -115,24 +128,20 @@ def certified_lp(c, ub, rhs, eq, values, bounds):
             candidates.append((unit, upper, False, float(result.upper.marginals[j]), f"upper:{j}"))
     # Nonzero dual rows first usually recover the optimal HiGHS basis; remaining
     # tight rows complete a degenerate basis without changing the optimum face.
-    candidates.sort(key=lambda item: (abs(item[3]) <= 1e-10, -abs(item[3]), item[4]))
-    selected = []
-    rank = 0
-    for row, b, equality, marginal, label in candidates:
-        new_rank = Matrix(
-            [[_sp(v) for v in r] for r, *_ in selected + [(row, b, equality, marginal, label)]]
-        ).rank()
-        if new_rank > rank:
-            selected.append((row, b, equality, marginal, label))
-            rank = new_rank
-        if rank == n:
-            break
-    if rank != n:
-        raise ArithmeticError(f"cannot recover full exact LP basis ({rank}/{n})")
-    basis = Matrix([[_sp(v) for v in row] for row, *_ in selected])
-    exact_rhs = Matrix([_sp(b) for _, b, *_ in selected])
-    solution = basis.inv() * exact_rhs
-    x = [F(str(v)) for v in solution]
+    candidates.sort(
+        key=lambda item: (
+            abs(item[3]) <= 1e-10,
+            -abs(item[3]),
+            abs(
+                sum(float(a) * v for a, v in zip(item[0], approximate, strict=True))
+                - float(item[1])
+            )
+            if _retry and abs(item[3]) <= 1e-10
+            else 0,
+            item[4],
+        )
+    )
+    selected, x, multipliers = _basis(candidates, c)
     bad_ub = [
         (i, _dot(a, x), b) for i, (a, b) in enumerate(zip(ub, rhs, strict=True)) if _dot(a, x) > b
     ]
@@ -146,13 +155,13 @@ def certified_lp(c, ub, rhs, eq, values, bounds):
         for i, (v, (lower, upper)) in enumerate(zip(x, bounds, strict=True))
         if (lower is not None and v < lower) or (upper is not None and v > upper)
     ]
+    if (bad_ub or bad_eq or bad_bounds) and not _retry:
+        return certified_lp(c, ub, rhs, eq, values, bounds, _retry=True)
     if bad_ub or bad_eq or bad_bounds:
         raise ArithmeticError(
             f"exact simplex returned infeasible solution: "
             f"ub={bad_ub[:2]} eq={bad_eq[:2]} bounds={bad_bounds[:2]}"
         )
-    dual = basis.T.inv() * Matrix([_sp(v) for v in c])
-    multipliers = [F(str(v)) for v in dual]
     bad_sign = [
         (row[4], multiplier)
         for row, multiplier in zip(selected, multipliers, strict=True)
@@ -194,8 +203,7 @@ def lexicographic_full_box(
 ):
     """Exact lexicographic service on full box, optionally after utility maximization.
 
-    Floors are irrevocable per-group/category amounts. Final within-service ties
-    use lexicographically maximal coordinates in canonical (group,category) order.
+    Floors are irrevocable per-group/category amounts. Final within-service ties use the solver representative in canonical order.
     Zero-demand groups have no service ratio and cannot consume positive stock.
     """
     p = normalize_problem(problem)
@@ -258,21 +266,16 @@ def lexicographic_full_box(
         level = x[-1]
         stage_A = ub + [[-v for v in services[g]] for g in sorted(active)]
         stage_b = rhs + [-level] * len(active)
-        forced = _dual_bottlenecks(
-            [F(0)] * n + [F(-1)],
-            A,
-            b,
-            [a + [F(0)] for a in eq],
-            vals,
-            bounds + [(None, None)],
-            active,
-            services,
-            x,
-            level,
-        )
+        stage = certs[-1]
+        forced = _dual_bottlenecks(stage, active)
+        stage["active"] = sorted(active)
+        stage["level"] = str(level)
+        stage["fixed"] = forced
         if not forced:
             for g in sorted(active):
                 candidate = solve([-v for v in services[g]], stage_A, stage_b, eq, vals, bounds)
+                if _dot(services[g], candidate) < level:
+                    raise ArithmeticError("invalid face")
                 if _dot(services[g], candidate) == level:
                     forced.append(g)
         if not forced:
