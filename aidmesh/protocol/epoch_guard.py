@@ -30,7 +30,11 @@ class EpochGuard:
 
     def connect(self):
         db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=5)
-        db.execute("pragma synchronous=FULL")
+        try:
+            db.execute("pragma synchronous=FULL")
+        except sqlite3.Error:
+            db.close()
+            raise
         return db
 
     def save(self, db, events):
