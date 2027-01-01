@@ -1,0 +1,2 @@
+# Release preparation only
+Do not publish until A1–A4 and the final A6 mapping are verified, reviewed and integrated. No seed. Record public metadata and download checks separately from the four existing immutable overlay hashes. Package allowlisted tracked additions from reviewed commits into a draft. Exclude third-party inputs and credentials, reject paths, duplicates, missing, corrupt and extra members. Keep historical metadata unchanged. No DOI prediction.
