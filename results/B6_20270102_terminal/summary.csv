@@ -1,0 +1,17 @@
+availability,terminal,n,amount,locked,duration
+0.6,accept,6,11,0,5.0
+0.6,decision_lost,2,3,3,10.0
+0.6,dropped,2,6,6,10.0
+0.6,leader_offline,1,2,2,10.0
+0.6,no_contact,2,4,4,10.0
+0.6,no_quorum,9,17,17,10.0
+0.6,reclaim,5,14,0,8.0
+0.6,unsent,3,7,7,10.0
+0.7,accept,8,17,0,5.0
+0.7,decision_lost,2,3,3,10.0
+0.7,dropped,2,6,6,10.0
+0.7,leader_offline,2,3,3,10.0
+0.7,no_contact,2,4,4,10.0
+0.7,no_quorum,3,6,6,10.0
+0.7,reclaim,8,18,0,8.0
+0.7,unsent,3,7,7,10.0
