@@ -1,0 +1,81 @@
+{
+  "profile": "local 5 x 20 unchanged per-item validation",
+  "failedControlGas": {
+    "invalid_value": 366416,
+    "incomplete": 45657,
+    "finalize_replay": 1019900
+  },
+  "escrow": 0,
+  "setupGasExcludingPadding": 58753737,
+  "deploymentGas": 6611097,
+  "maxGas": 14364101,
+  "sameBpv7Bytes": true,
+  "records": 100,
+  "deploymentAddressesMatchFinalEvidence": true,
+  "deploymentNonce": 621,
+  "noncePaddingTransactions": 621,
+  "client": "Geth/v1.17.5-stable-9621c6ad/windows-amd64/go1.25.12",
+  "chainId": 1337,
+  "blockGasLimit": 60000000,
+  "eip7825TransactionGasCap": 16777216,
+  "setupWallMs": 4402.254,
+  "stageTransactions": [
+    {
+      "offset": 0,
+      "count": 20,
+      "wallMs": 171.6695,
+      "gasUsed": 14364101,
+      "calldataBytes": 43620,
+      "blockNumber": 733
+    },
+    {
+      "offset": 20,
+      "count": 20,
+      "wallMs": 207.1102,
+      "gasUsed": 14167922,
+      "calldataBytes": 43620,
+      "blockNumber": 734
+    },
+    {
+      "offset": 40,
+      "count": 20,
+      "wallMs": 156.3849,
+      "gasUsed": 14167989,
+      "calldataBytes": 43620,
+      "blockNumber": 735
+    },
+    {
+      "offset": 60,
+      "count": 20,
+      "wallMs": 154.5069,
+      "gasUsed": 14167994,
+      "calldataBytes": 43620,
+      "blockNumber": 736
+    },
+    {
+      "offset": 80,
+      "count": 20,
+      "wallMs": 156.4261,
+      "gasUsed": 14167952,
+      "calldataBytes": 43620,
+      "blockNumber": 737
+    }
+  ],
+  "stageWallMs": 846.0975999999999,
+  "finalize": {
+    "wallMs": 160.6297,
+    "gasUsed": 14203542,
+    "calldataBytes": 35300,
+    "blockNumber": 738
+  },
+  "settlementWallMs": 1006.7273,
+  "totalGas": 85239500,
+  "totalCalldataBytes": 253400,
+  "credits": [
+    100,
+    50
+  ],
+  "inputSha256": "1349168952d027f7ff543545c1bbd6f7a2e7e165fa0b1647194f88af76d2f81f",
+  "scope": "single fresh Geth development chain mining on demand; settlement excludes campaign/right issuance; wall time is one execution",
+  "allChecksPassed": true
+}
