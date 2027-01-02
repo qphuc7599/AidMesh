@@ -1,0 +1,56 @@
+{
+  "code": "ad99b67474ff9e0c0496996447eea28e852a86b0",
+  "source": "49e7a56b116ba23ac7d841e4c5a242d6202d6b0a",
+  "prereg": "872ba36",
+  "start": "2027-01-02T01:38:02.392938+00:00",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "host": "lab-win-01",
+  "ram_bytes": 16873545728,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "go": "go version go1.23.2 windows/amd64",
+  "node": "v22.22.3",
+  "pax_process": {
+    "seconds": 157.15600000000268,
+    "sampled_rss_bytes": 252895232
+  },
+  "pax_setup_with_warmup_ms": 88133.7058,
+  "p1_process": {
+    "seconds": 43.04699999999866,
+    "sampled_rss_bytes": 380858368
+  },
+  "p1_setup_ms": 705.6073000000001,
+  "roster_setup_ms": 1729.6996000004583,
+  "end": "2027-01-02T01:41:40.231809+00:00",
+  "actual": 20,
+  "summary": {
+    "P1": {
+      "generate_ms": [
+        3623.396600000001,
+        3689.435644999999
+      ],
+      "verify_ms": [
+        16.828700000000026,
+        22.623775000000204
+      ],
+      "proof_bytes": [
+        256.0,
+        256.0
+      ]
+    },
+    "PaxPay": {
+      "generate_ms": [
+        6848.23135,
+        7035.99191
+      ],
+      "verify_ms": [
+        8.2684,
+        12.269369999999995
+      ],
+      "proof_bytes": [
+        388.0,
+        388.0
+      ]
+    }
+  }
+}
