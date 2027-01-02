@@ -1,0 +1,15 @@
+{
+  "code": "5411ab02bdeed50871bf1641499f5e61abc1b344",
+  "prereg": "b86e1004c4bbd5ea2cc80eae83602160110e8e00",
+  "start": "2027-01-02T01:43:20.161714+00:00",
+  "inputs": {},
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-02T01:43:22.137223+00:00",
+  "actual": 270,
+  "seeds": 30,
+  "observations": "simulated"
+}
