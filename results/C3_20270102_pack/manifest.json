@@ -1,0 +1,23 @@
+{
+  "code": "8ae67c0c4865b49e22a7d5fb34cf0afbef78a237",
+  "prereg": "120a960d895bcdf65935d5aa1ae8b5d0b240fa21",
+  "start": "2027-01-02T01:33:30.982266+00:00",
+  "inputs": {
+    "packets.json": "1349168952d027f7ff543545c1bbd6f7a2e7e165fa0b1647194f88af76d2f81f",
+    "fresh_proofs.json": "5364e8c22c591fb352afb91e3a864dd73645705c37114a3f894ab6f9747e47bc",
+    "AidMeshGroth16Verifier.sol": "51ecf09fab35b3e899aaf6860ab653aca0c1db8ca6de8bc12e1215ba34170bbe",
+    "geth.exe": "24c63734b907084f182d500bd84dc761c7828ca6337c9529d312bb6468ee795f",
+    "solc-windows-v0.8.36.exe": "38cf5df656da822cf88b854cf736475a196c679f4f5f3f15ddd8c85ce5dbb36a",
+    "summary.json": "34637b1e914206d30b18ea24d0e1640126885b2e7a13ee31d08d88e3cfe96da6"
+  },
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-02T01:33:54.962493+00:00",
+  "actual": 100,
+  "gas_per_item": 852395.0,
+  "original": 857349.4,
+  "change": -495440
+}
