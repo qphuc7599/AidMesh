@@ -1,0 +1,17 @@
+{
+  "code": "f2c5d37363805ca1e8afb7c3281d745165a49324",
+  "prereg": "4ac29e5587db564c83e0a94aafae0f1ad850e334",
+  "start": "2027-01-02T02:06:47.931255+00:00",
+  "inputs": {
+    "matched_receipt_controller.json": "444721cb06e44b9b087697d8e25c97348740f8e977f68521dd423ed123a06228"
+  },
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-02T02:07:09.949371+00:00",
+  "actual": 8640,
+  "workloads": 2880,
+  "seed_clusters": 30
+}
