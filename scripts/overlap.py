@@ -19,7 +19,7 @@ def begin(out, tid, inputs=()):
     if not __debug__ or git("status", "--porcelain", "--untracked-files=no"):
         raise ValueError("clean tracked state required")
     code = git("rev-parse", "HEAD")
-    prereg = git("log", "-1", "--format=%H", "--", "configs/todo_202701/" + tid + "/design.md")
+    prereg = git("log", "-1", "--format=%H", "--", "configs/todo_202701/" + tid + "/independent.md")
     out.mkdir(parents=True, exist_ok=True)
     m = out / "manifest.json"
     hashes = {f.name: sha(f) for f in inputs}
@@ -82,8 +82,16 @@ from aidmesh.experiments.matched_receipt_queue import QueueJob
 CFG = Path("configs/postreview_20260910/matched_receipt_controller.json")
 
 
-def jobs(c, s, l, p, f):
-    rng = np.random.default_rng(s + int(l * 1000) + int(p * 10) + int(f * 100))
+def stream(c, s, l, p, f):
+    cells = list(product(c["loadFactors"], c["partitionHours"], c["invalidPriorityFractions"]))
+    if len(cells) != 12 or not 1703153000 <= s < 1703153030:
+        raise ValueError("unexpected grid or block")
+    return 1703153000 + 12 * (s - 1703153000) + cells.index((l, p, f))
+
+
+def jobs(c, s, l, p, f, *, independent=False):
+    rng = np.random.default_rng(stream(c,s,l,p,f) if independent else
+                                s + int(l * 1000) + int(p * 10) + int(f * 100))
     rb = c["receiptWireBytesPerCopy"] * c["copyAllowance"]
     bg = np.array(c["backgroundWireBytesPerCopy"]) * c["copyAllowance"]
     duration = c["horizonHours"] * 3600
@@ -144,7 +152,7 @@ def run(task):
         )
         return saved["rows"]
     c = json.loads(CFG.read_text())
-    base, invalid = jobs(c, s, l, p, f)
+    base, invalid = jobs(c, s, l, p, f, independent=True)
     rows = []
     for bg, rt in product([1, 2, 3, 6], [2, 4]):
         js = [
@@ -162,6 +170,7 @@ def run(task):
                 receipt_ttl=rt,
                 policy=policy,
                 workload=h,
+                rng_seed=stream(c,s,l,p,f),
                 admission_drops=invalid,
                 wire_bytes=sum(j.wire_bytes for j in js),
             )
@@ -202,7 +211,7 @@ if __name__ == "__main__":
     tasks = [
         (out, code, *x)
         for x in product(
-            range(1703151000, 1703151030),
+            range(1703153000, 1703153030),
             c["loadFactors"],
             c["partitionHours"],
             c["invalidPriorityFractions"],
@@ -217,9 +226,10 @@ if __name__ == "__main__":
     d = pd.DataFrame(rows)
     cols = list(d.columns[:6])
     assert len(rows) == 8640 and d.groupby(cols).workload.nunique().eq(1).all()
+    assert d.rng_seed.nunique()==360 and d.groupby("rng_seed").size().eq(24).all()
     table(out, "runs.csv", rows)
     stats = []
-    rng = np.random.default_rng(1703160000)
+    rng = np.random.default_rng(1703160001)
     indices = rng.integers(0, 30, (20000, 30))
     fields = [
         k for k in d if k.endswith(("_median", "_p95", "_on_time", "_missed", "_queue_drops"))
