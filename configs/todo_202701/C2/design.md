@@ -1,0 +1,2 @@
+# Risk response
+Core availability 0.6/0.7 and equal placement, caps 0,100,200,400,800, matched 30 seeds 1703201000..1029 reused across grid. Static and transferable plus a single quorum-only reference at zero per availability seed, 660 runs. Report coverage, physical duplicates, spent, remaining and locked, marginal coverage per added unit and Pareto dominance by mean coverage and physical exposure within availability. Paired bootstrap 10000 draws RNG 1703210000. No cost optimum. No ratio at zero budget. Original instantaneous transfer has no persistent in-flight state.

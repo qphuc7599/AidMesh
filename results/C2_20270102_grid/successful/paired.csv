@@ -1,0 +1,11 @@
+setting,level,method,reference,delta,low,high
+0.6,0,aidmesh_transferable_rights,aidmesh_static_rights,0.0,0.0,0.0
+0.6,100,aidmesh_transferable_rights,aidmesh_static_rights,-0.0002666666666666669,-0.0008000000000000007,0.00030000000000000024
+0.6,200,aidmesh_transferable_rights,aidmesh_static_rights,-0.003300000000000003,-0.004466666666666671,-0.002133333333333335
+0.6,400,aidmesh_transferable_rights,aidmesh_static_rights,-0.011933333333333329,-0.01373333333333333,-0.010133333333333331
+0.6,800,aidmesh_transferable_rights,aidmesh_static_rights,-0.004533333333333335,-0.005900000000000003,-0.003300000000000003
+0.7,0,aidmesh_transferable_rights,aidmesh_static_rights,0.0,0.0,0.0
+0.7,100,aidmesh_transferable_rights,aidmesh_static_rights,-0.0018666666666666664,-0.0025333333333333336,-0.0012333333333333306
+0.7,200,aidmesh_transferable_rights,aidmesh_static_rights,-0.006666666666666672,-0.007700000000000007,-0.005566666666666672
+0.7,400,aidmesh_transferable_rights,aidmesh_static_rights,-0.004266666666666667,-0.005767500000000004,-0.0028000000000000026
+0.7,800,aidmesh_transferable_rights,aidmesh_static_rights,0.003500000000000003,0.0018000000000000017,0.005100000000000005
