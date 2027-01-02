@@ -1,0 +1,26 @@
+{
+  "code": "f79238d7535de38ef6a445fe8d3b161f709ad23c",
+  "prereg": "7f125ad99ac9b31964d54c98659b9bbf4ece670c",
+  "start": "2027-01-02T01:42:09.269685+00:00",
+  "inputs": {
+    "ukr_2025.csv": "b0fb9532cc192c7176fef7cd74fb654235e28f2459c95c2aee504c8f68f34295"
+  },
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-02T01:42:09.605522+00:00",
+  "actual": 1200,
+  "regions": 25,
+  "missing": [
+    "UA01",
+    "UA85"
+  ],
+  "source": "https://data.humdata.org/dataset/019de7ad-8043-4755-b1fb-f84ce4b961a5/resource/4d9edbf8-fd51-414a-8eca-eb9b3c670116/download/ukr_hpc_needs_api_2025.csv",
+  "attribution": "Humanitarian partners, UNOCHA, HDX Ukraine Humanitarian Needs 2025, CC BY. Filtered and transformed for simulation.",
+  "totals": {
+    "FSC": 4998553,
+    "WSH": 8520349
+  }
+}
