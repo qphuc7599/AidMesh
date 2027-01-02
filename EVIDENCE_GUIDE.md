@@ -45,3 +45,5 @@ The new verifier checks distributed file hashes and package completeness. These
 checks do not rerun experiments or constitute independent replication. Historical
 execution receipts remain evidence of their original executions. The publication
 validation report lists what was actually checked during packaging.
+
+See [the terminal-map audit](docs/A6_202701.md) and [provisional source index](docs/provenance_202701.csv). Receipt priority reduces median delay relative to FIFO and ties EDF in all 12 cells (360 matched workload triplets).
