@@ -45,7 +45,7 @@ def verify(z, expected):
         return len(data)
 
 
-def build(dest):
+def build(dest, refs=()):
     def git(*a):
         return subprocess.check_output(["git", *a]).decode().strip()
 
@@ -71,25 +71,48 @@ def build(dest):
         description=desc,
         related_identifiers=[dict(identifier=url, relation="isSupplementedBy")],
     )
+    if refs:
+        if len(refs)!=6 or {s.split("/")[-1].split("-")[0] for s in refs} != {f"A{x}" for x in range(1,7)}:
+            raise ValueError("need exactly six A refs")
+        if not all(re.fullmatch(r"origin/todo/A[1-6]-[a-z0-9-]+", ref) for ref in refs):
+            raise ValueError("remote A refs only")
+    heads = {ref:git("rev-parse","--verify",ref+"^{commit}") for ref in (refs or ("HEAD",))}
     items = {
         "draft/CITATION.cff": yaml.safe_dump(c, sort_keys=False).encode(),
         "draft/.zenodo.json": json.dumps(z, indent=2).encode(),
-        "candidate.txt": git("rev-parse", "HEAD").encode(),
+        "candidate.txt": json.dumps(dict(base=BASE,heads=heads,
+            scope="unmerged A review snapshot" if refs else "single candidate"),indent=2).encode(),
     }
-    for p in git("diff", "--name-only", "--diff-filter=AM", BASE, "HEAD").splitlines():
+    changes = {}
+    for head in heads.values():
+        git("merge-base","--is-ancestor",BASE,head)
+        for line in git("diff","--raw","--no-abbrev","--no-renames",BASE,head).splitlines():
+            meta,p = line.split("\t")
+            _,mode,_,blob,status = meta.split()
+            if status not in ("A","M") or p in changes or mode not in ("100644","100755"):
+                raise ValueError("deletion or overlapping edits require review: " + p)
+            changes[p] = blob
+    import io
+    response = io.BytesIO(subprocess.check_output(["git","cat-file","--batch"],
+                            input="".join(v+"\n" for v in changes.values()).encode()))
+    for p, blob in changes.items():
         safe(p)
         if not p.startswith(
-            ("aidmesh/", "docs/", "tests/", "configs/", "scripts/", "results/", "formal/")
+            ("aidmesh/", "docs/", "tests/", "configs/", "scripts/", "results/", "formal/", "schemas/")
         ) and p not in ("README.md", "EVIDENCE_GUIDE.md", "pyproject.toml"):
             raise ValueError(p)
         if (
-            Path(p).is_symlink()
-            or Path(p).suffix
+            Path(p).suffix
             not in (".json", ".csv", ".md", ".py", ".yaml", ".toml", ".sha256", "")
             or Path(p).name.startswith(".")
         ):
             raise ValueError(p)
-        data = Path(p).read_bytes()
+        obj,typ,size = response.readline().decode().split()
+        if obj != blob or typ != "blob" or int(size)>100_000_000:
+            raise ValueError("object " + p)
+        data = response.read(int(size))
+        if response.read(1)!=b"\n" or len(data)!=int(size):
+            raise ValueError("incomplete " + p)
         if re.search(
             rb"(?i)(?:BEGI[N] [^\n]*PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{25}|github_pa[t]_|[A-Z]:\\|/User[s]/|/hom[e]/|@gmail\.com|Bearer\s+[a-z0-9_.-]{20})",
             data,
@@ -108,4 +131,4 @@ def build(dest):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]))
+    build(Path(sys.argv[1]),sys.argv[2:])
