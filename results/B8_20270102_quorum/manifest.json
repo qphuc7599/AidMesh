@@ -1,0 +1,45 @@
+{
+  "start": "2027-01-02T01:58:58.086583+00:00",
+  "code": "6b0acf6e5f2bf71ce1217139ebfef11e081497b5",
+  "prereg": "ffea58b9c600598f0ba4852e57035775dc78677e",
+  "profile": "quorum, receiver rechecks P1 and reconstructs receipt from canonical packet",
+  "input": "c8817a2c486fb0b9a6b44a30dbf87d78a93d413e990c2726db8f099ce5bcb986",
+  "archive_sha512": "fcd58cbbd4537054ddf7bee9d6276795c627a89970e53b87251fb4d26033248926504c038b368f4856a26290058d8279f4a43dca6818ec4114ceaf6cfdb25379",
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "ram_bytes": 16873545728,
+  "setup_ms": {
+    "evm": 3155.904699997336,
+    "4": 1516.1074999996345,
+    "7": 2868.9868000001297,
+    "10": 3849.78300000148
+  },
+  "transport": "3 WSL processes, 3s delayed relay, no app retry",
+  "end": "2027-01-02T02:03:41.490788+00:00",
+  "actual": 18,
+  "summary": {
+    "4": {
+      "n": 5,
+      "median_p95_ms": [
+        13487.3131,
+        13792.1854
+      ]
+    },
+    "7": {
+      "n": 5,
+      "median_p95_ms": [
+        14814.4275,
+        15026.218859999999
+      ]
+    },
+    "10": {
+      "n": 5,
+      "median_p95_ms": [
+        16184.5023,
+        16301.84856
+      ]
+    }
+  }
+}

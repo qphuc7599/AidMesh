@@ -109,3 +109,12 @@ External contact datasets remain with their providers. See
 [DATA_SOURCES.md](DATA_SOURCES.md) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md).
 Research source and original fixtures retain Apache-2.0. Synthetic enrollment
 secrets and test keys are intentionally public and must never be used in production.
+
+## B8 local authorization and transport
+The dtn7-rs 0.21.0 archive is pinned by SHA-512 in scripts/bootstrap-dtn7rs-testbed.ps1. The benchmark compares dtnd, dtnsend and dtnrecv against those bytes. SHA-256 separately identifies the old packet experiment, canonical intent digest and payload checks. The earlier paired component sums are distinct from this outer-clock test.
+
+The initial path1 series at face69d selected fallback-mode inputs for a quorum intent. All timings from that series are excluded as quorum evidence. It remains archived for audit. The correction registered in ffea58b uses the first six mode-zero rows from the same retained proof file. See configs/todo_202701/B8/quorum_correction.md.
+
+Set AIDMESH_SOLC to the local 0.8.36 compiler and restore the pinned proof input and BPv7 testbed. At 6b0acf6 run `python -m scripts.intent_path INPUT_ROOT NEW_OUTPUT NEW_SCRATCH` from Windows with WSL and the aggregate benchmark dependencies. No external RPC. Results in results/B8_20270102_quorum include three warm-ups and 15 measured successes. Median/p95 seconds are 13.49/13.79, 14.81/15.03, 16.18/16.30 for 4/3, 7/5 and 10/7 respectively. Five observations per profile make the tails descriptive.
+
+Both endpoints verify retained synthetic Groth16 proofs in PyEVM. The sender enforces mode, zero fallback window and tag, signs the canonical intent, checks the PoP aggregate before a synthetic fsynced claim and sends a signed receipt including the shares and a 166-byte certificate. The receiver reconstructs the voucher and intent from the received bytes against fixture public inputs and a provisioned site key, checks signer membership and shares, rebuilds the certificate and checks the receipt and aggregate. Exact transfer equality is also checked by the transport script. The local PoP roster is a separate test committee. The timing includes a delayed relay and cold daemon startup on every trial, excluding proof creation and committee setup. Byte counts cover payloads. No link capture or application retries. No device, public settlement or production interoperability claim.

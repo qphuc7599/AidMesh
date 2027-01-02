@@ -1,0 +1,22 @@
+{
+  "id": "trial-4-2",
+  "k": 4,
+  "q": 3,
+  "warmup": false,
+  "success": true,
+  "utc": "2027-01-02T01:59:34.380879+00:00",
+  "error": "",
+  "P1_ms": 619.6849,
+  "intent_ms": 0.3182,
+  "shares_aggregate_ms": 1118.422,
+  "verify_ms": 1.4717,
+  "actuator_ms": 3.3743,
+  "receipt_ms": 0.9374,
+  "bpv7_ms": 10576.3249,
+  "receiver_ms": 1535.3006,
+  "total_ms": 13855.834,
+  "packet_bytes": 6211,
+  "proof_with_inputs_bytes": 1284,
+  "certificate_bytes": 166,
+  "digest": "a9eab594c1e9a1c1610164de8ae2e371f1e654136223a66d0c7f564def501e4b"
+}
