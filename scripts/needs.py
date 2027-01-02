@@ -128,12 +128,33 @@ def run(demand, rates):
             {g: {k: F(d[k], sum(d.values())) for k in FIELDS} for g, d in demand.items()},
         )
     )
+    # Solve only the continuous LP in thousands. Restore person units before any rounding.
+    scale = 1000
+    scaled = normalize_problem(
+        PackingProblem(
+            "HDX2025",
+            {g: {k: F(n, scale) for k, n in d.items()} for g, d in demand.items()},
+            {k: F(n, scale) for k, n in stock.items()},
+            p.weights,
+            p.conversion_factors,
+            p.directions,
+            {k: F(1, scale) for k in FIELDS},
+        )
+    )
+
+    def exact(first):
+        from aidmesh.allocator.verify_face import check
+
+        result = lexicographic_full_box(scaled, utility_first=first)
+        assert all(check(c) for c in result.certificates)
+        return {g: {k: a * scale for k, a in row.items()} for g, row in result.amounts.items()}
+
     simple = allocation_baselines(p)
     methods = {k: simple[k] for k in ["equal-share", "demand-proportional", "utility-only"]}
     methods.update(
         progressive=progressive_fill(p),
-        leximin=lexicographic_full_box(p),
-        utility_first=lexicographic_full_box(p, utility_first=True),
+        leximin=exact(False),
+        utility_first=exact(True),
     )
     for method, a in methods.items():
         x = AllocationMatrix(
@@ -141,7 +162,7 @@ def run(demand, rates):
             p.cell,
             p.groups,
             p.categories,
-            a.amounts,
+            a if isinstance(a, dict) else a.amounts,
             p.demand,
             p.stock,
             p.weights,
