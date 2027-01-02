@@ -1,0 +1,3 @@
+# Post-run timing amendment
+
+The first series (ad99b67) failed the strict positive-duration audit. Trial 5 (zero-based) of PaxPay verified successfully but time.Since returned 0 ns. Preserve the entire first series as invalid for timing inference. No imputation or removal of individual trials. Repeat both systems once as exploratory measurements on the same machine and native fixtures. Use Windows QueryPerformanceCounter for the short Go timings and retain the Node high resolution clock. Keep all other design choices. Reject any further nonpositive time and report failure if observed. Use only the second series for descriptive comparisons.
