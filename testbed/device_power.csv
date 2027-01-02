@@ -1,0 +1,1 @@
+device_alias,trial,role,mode,boot_segment,model,os,daemon,temperature_c,battery_start_pct,battery_end_pct,elapsed_s,power_w,meter_accuracy_w,clock_error_ms,payload_bytes,link_bytes,receipt_status,observer_status
