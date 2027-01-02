@@ -12,7 +12,12 @@ import pandas as pd
 def audit(source, destination):
     cfg = Path("configs/todo_202701/A3")
     spec = pd.read_csv(cfg / "expected_cells.csv")
-    inventory = pd.read_json(cfg / "inventory.json")
+    raw = (cfg / "inventory.json").read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    assert hashlib.sha256(lf).hexdigest() == "8f581c3e222c78437e5a785eb819dd1e50d42a8e58102acbad9c851760e8e64e"
+    recorded = json.loads((source / "manifest.json").read_text())["input_inventory"]
+    assert hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest() == recorded
+    inventory = pd.DataFrame(json.loads(raw))
     assert inventory.context.is_unique and len(inventory) == 28
     data = pd.read_csv(source / "runs_by_seed.csv", float_precision="round_trip")
     keys = ["context", "seed", "policy"]
@@ -25,7 +30,9 @@ def audit(source, destination):
         assert groups[field].nunique().eq(1).all()
     assert data.contact_hash.eq(data.context.map(inventory.set_index("context").sha256)).all()
     assert data.cap.eq(data.requests.map(lambda n: max(4, round(0.4 * n)))).all()
-    assert data.peak_buffer.le(98304).all()
+    # peak_buffer is network-wide. evaluate() checks the 96 KiB limit node by node.
+    assert data.peak_buffer.ge(0).all()
+    assert data.peak_buffer.le(98304 * data.context.map(inventory.set_index("context").nodes)).all()
     assert data.settled.le(data.completed).all() and data.completed.le(data.entitlements).all()
     assert data.handoffs.sub(data.completed).eq(data.duplicate_count).all()
     assert data.duplicate_count.eq(data.physical_duplicate_exposure).all()
