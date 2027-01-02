@@ -47,6 +47,51 @@ def confirm(intent, receipt, raw, wire, roster, key, expected):
         raise ValueError("aggregate")
 
 
+def quorum_proof(h, obj, provisioned):
+    a, b, c, v = (obj[name] for name in ("a", "b", "c", "public"))
+    if (len(v) != 17 or any(type(x) is not int for x in v)
+            or v != provisioned or v[8:11] != [0, 0, 0]
+            or v[11:14] != [h.web3.eth.chain_id, int(h.gateway.address, 16), int(h.settlement.address, 16)]
+            or not h.verifier.functions.verifyProof(a, b, c, v).call()):
+        raise ValueError("quorum P1")
+    return v
+
+
+def received(h, raw, correlation, provisioned, roster, key):
+    packet = json.loads(raw)
+    if packet["id"] != correlation or canonical_bytes(packet) != raw:
+        raise ValueError("encoding or correlation")
+    r = packet["receipt"]
+    proof = bytes.fromhex(r["voucher"]["proof"]["$bytes_hex"])
+    obj = json.loads(proof)
+    v = quorum_proof(h, obj, provisioned)
+    if set(obj) != {"a", "b", "c", "public"} or canonical_bytes(obj) != proof:
+        raise ValueError("proof encoding")
+    domain = SafetyDomain(proof_domain(v).hex(), v[1], 1, roster.roster_hash.hex())
+    voucher = Voucher(domain, str(v[2]), str(v[3]), v[4], 1, str(v[7]), str(v[5]), proof)
+    intent = witness_request_for(voucher, "site-A")
+    shares = {}
+    for s in r["evidence"]["shares"]:
+        j = int(s["signer_id"])
+        if j in shares:
+            raise ValueError("duplicate share")
+        shares[j] = bytes.fromhex(s["signature"])
+    statement = bytes.fromhex(intent.digest)
+    wire = bytes.fromhex(packet["aggregate"]["$bytes_hex"])
+    if roster.aggregate(statement, shares) != wire:
+        raise ValueError("aggregate mismatch")
+    qc = QuorumCertificate(
+        domain, voucher.nullifier, intent.digest,
+        tuple(WitnessShare(str(j),domain,voucher.nullifier,intent.digest,s.hex()) for j,s in shares.items()),
+        intent.release_intent_id, intent.receipt_skeleton_hash)
+    if type(r["released_at"]) is not int:
+        raise ValueError("tick")
+    receipt = Receipt(voucher, "site-A", RedemptionPath.QUORUM, qc,
+                      r["released_at"], site_signature=r["site_signature"])
+    expected = canonical_bytes(dict(id=correlation,receipt=receipt,aggregate=wire))
+    confirm(intent, receipt, raw, wire, roster, key, expected)
+
+
 def trial(h, row, k, q, i, roster, keys, site, binpath, folder, times):
     start = last = time.perf_counter_ns()
 
@@ -61,17 +106,11 @@ def trial(h, row, k, q, i, roster, keys, site, binpath, folder, times):
     a = list(map(int, p["pi_a"][:2]))
     b = [[int(p["pi_b"][j][1]), int(p["pi_b"][j][0])] for j in range(2)]
     c = list(map(int, p["pi_c"][:2]))
-    if (
-        v[8] != 1
-        or v[11:14]
-        != [h.web3.eth.chain_id, int(h.gateway.address, 16), int(h.settlement.address, 16)]
-        or not h.verifier.functions.verifyProof(a, b, c, v).call()
-    ):
-        raise ValueError("P1")
+    quorum_proof(h,dict(a=a,b=b,c=c,public=v),v)
     lap("P1_ms")
     domain = SafetyDomain(proof_domain(v).hex(), v[1], 1, roster.roster_hash.hex())
     proof = canonical_bytes(dict(a=a, b=b, c=c, public=v))
-    voucher = Voucher(domain, str(v[2]), "food", v[4], 1, str(v[7]), str(v[5]), proof)
+    voucher = Voucher(domain, str(v[2]), str(v[3]), v[4], 1, str(v[7]), str(v[5]), proof)
     intent = witness_request_for(voucher, "site-A")
     statement = bytes.fromhex(intent.digest)
     lap("intent_ms")
@@ -121,7 +160,7 @@ def trial(h, row, k, q, i, roster, keys, site, binpath, folder, times):
         raise RuntimeError(f"BPv7 status {result.returncode}")
     raw = (folder / "bpv7/received.json").read_bytes()
     lap("bpv7_ms")
-    confirm(intent, receipt, raw, wire, roster, site.public_key(), expected)
+    received(h, raw, times["id"], list(map(int, row["publicSignals"])), roster, site.public_key())
     lap("receiver_ms")
     times.update(
         total_ms=(last - start) / 1e6,
@@ -148,14 +187,17 @@ def main(root, out, scratch):
     source = root / "results/comprehensive_revision_20260906/multi/fresh_proofs.json"
     if sha(source) != "c8817a2c486fb0b9a6b44a30dbf87d78a93d413e990c2726db8f099ce5bcb986":
         raise ValueError("source")
-    proofs = [r for r in json.loads(source.read_text()) if r["mode"] == 1][:6]
+    proofs = [r for r in json.loads(source.read_text()) if r["mode"] == 0][:6]
+    if len(proofs) != 6 or subprocess.check_output(["git","status","--porcelain","--untracked-files=no"]):
+        raise ValueError("require six inputs and a clean worktree")
     out.mkdir()
     scratch.mkdir()
     m = out / "manifest.json"
     meta = dict(
         start=now(),
         code=code,
-        prereg="b7bfcc6",
+        prereg=subprocess.check_output(["git","rev-parse","ffea58b"],text=True).strip(),
+        profile="quorum, receiver rechecks P1 and reconstructs receipt from canonical packet",
         input=sha(source),
         archive_sha512=digest,
         host="lab-win-01",
