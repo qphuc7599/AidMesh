@@ -1,0 +1,18 @@
+{
+  "code": "f5e21c36feba3101cbb4ae79be0f158d22469a00",
+  "prereg": "ff1a422c02fba2f11179e32afb07b7080d172131",
+  "start": "2027-01-01T18:43:55.760465+00:00",
+  "inputs": {
+    "core_w08_p24.yaml": "6bf0dc52a05d747769f3555742b6ef6ed360c5a102a6ff5733484514aba2054e"
+  },
+  "host": "lab-win-01",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "os": "Windows-11-10.0.26300-SP0",
+  "ram_bytes": 16873545728,
+  "python": "3.12.14",
+  "end": "2027-01-01T18:44:09.801993+00:00",
+  "actual": 90,
+  "near": 723,
+  "both_below": 89,
+  "split": 88
+}
