@@ -1,0 +1,29 @@
+{
+  "code": "c0292a4d915b912406c2e588b6984cbb254309ac",
+  "prereg": "e54ce55f83ecf0baaed76a28ffc6ca887c95f0a8",
+  "inputs": {
+    "results/confirmatory/analysis/confirmatory_run_summaries.csv": "9fa14161e87bbbb2753ceb9df5a813d70c4a7cf5b914057e73589041c626f8d7",
+    "results/postreview_original_registry_20260910/replay_analysis/confirmatory_run_summaries.csv": "24bb595209eb82f0d20bc45311cd0b209a8ca231990114acbf27f803c65a0e9f",
+    "results/matched_receipt_controller_20260910/runs.csv": "d2003316ba6aaebbf815794192104d15fccd7fd693ef1986f69e2c776c12a679",
+    "raw/confirmatory/confirmatory_freeze_manifest.json": "c08d393b9b2388cfb4e4765e0cc6e2f20943bcb6dd62ae6f4d7a942f369b7e5a"
+  },
+  "index": "cd0aed1cdd05b668eaa5da64390940f5d5cf513d76ac16c232559819d43cce9b",
+  "start": "2027-01-02T01:56:00.044698+00:00",
+  "host": "lab-win-01",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.14",
+  "workers": 3,
+  "actual": 2650,
+  "end": "2027-01-02T01:56:39.716473+00:00",
+  "totals": {
+    "event_digest_changed": 2650,
+    "registry_changed": 2650,
+    "first_terminal_rank": 2500,
+    "original_us": 2500,
+    "original_type": 2500,
+    "original_residuals": 0,
+    "replay_us": 2500,
+    "replay_type": 2500,
+    "replay_residuals": 0
+  }
+}
