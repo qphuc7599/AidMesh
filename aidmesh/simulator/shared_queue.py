@@ -158,6 +158,7 @@ class SharedTemporalContactSimulator:
         class_loss_probability: Mapping[MessageClass, float] | None = None,
         class_priority: Mapping[MessageClass, int] | None = None,
         on_delivery: DeliveryCallback | None = None,
+        chronological: bool = False,
     ) -> None:
         if buffer_bytes <= 0:
             raise ValueError("buffer_bytes must be positive")
@@ -180,14 +181,14 @@ class SharedTemporalContactSimulator:
         self.loss_probability = loss_probability
         self.class_loss_probability = dict(class_loss_probability or {})
         if any(
-            not 0.0 <= probability <= 1.0
-            for probability in self.class_loss_probability.values()
+            not 0.0 <= probability <= 1.0 for probability in self.class_loss_probability.values()
         ):
             raise ValueError("class loss probabilities must be in [0, 1]")
         self.class_priority = dict(DEFAULT_CLASS_PRIORITY)
         if class_priority:
             self.class_priority.update(class_priority)
         self.on_delivery = on_delivery
+        self.chronological = chronological
 
     def run(self) -> SharedDtnResult:
         specs: dict[str, SharedBundleSpec] = {}
@@ -213,10 +214,7 @@ class SharedTemporalContactSimulator:
         contact_capacity: dict[str, int] = {}
 
         def contact_key(index: int, contact: Contact) -> str:
-            return (
-                f"{index}:{contact.start_us}:{contact.end_us}:"
-                f"{contact.node_a}:{contact.node_b}"
-            )
+            return f"{index}:{contact.start_us}:{contact.end_us}:{contact.node_a}:{contact.node_b}"
 
         def add_bundle(bundle: SharedBundleSpec, *, not_before_us: int = 0) -> None:
             if not bundle.bundle_id or bundle.bundle_id in specs:
@@ -323,11 +321,36 @@ class SharedTemporalContactSimulator:
             peak_buffer_bytes = max(peak_buffer_bytes, total_buffered_bytes)
             peak_buffer_bundles = max(peak_buffer_bundles, total_buffered_bundles)
 
+        # A departure commits capacity and spray tokens. Delivery is an event
+        # at the end of that contact, even when other contacts start earlier.
+        inflight = []
+
         def admit_until(now_us: int) -> None:
             # Callbacks may schedule another local transition at the same time.
-            while pending and pending[0][0] <= now_us:
+            while True:
+                if (
+                    inflight
+                    and inflight[0][0] <= now_us
+                    and (not pending or inflight[0][0] <= pending[0][0])
+                ):
+                    when, _, ident, receiver, hops, tokens, sent = heapq.heappop(inflight)
+                    expire(when)
+                    if ident in deliveries:
+                        continue
+                    if receiver == specs[ident].destination:
+                        deliver_local_or_destination(
+                            specs[ident], when, hops=hops, bytes_forwarded=sent
+                        )
+                    else:
+                        store_copy(receiver, _CopyState(receiver, ident, when, hops, tokens, sent))
+                        enforce_buffer(receiver, when)
+                    continue
+                if not pending or pending[0][0] > now_us:
+                    break
                 _, bundle_id = heapq.heappop(pending)
                 bundle = specs[bundle_id]
+                if self.chronological:
+                    expire(bundle.created_us)
                 if bundle.bundle_id in deliveries:
                     continue
                 if bundle.created_us > bundle.expires_us:
@@ -431,7 +454,25 @@ class SharedTemporalContactSimulator:
                 if loss_draw < effective_loss:
                     dropped_by_class[spec.message_class.value] += 1
                     continue
-                if receiver == spec.destination:
+                if self.chronological:
+                    if self.routing_policy != RoutingPolicy.SPRAY_WAIT:
+                        raise ValueError("chronological profile requires spray/wait")
+                    tokens = self._receiver_copies(copy)
+                    if receiver != spec.destination:
+                        copy.copies -= tokens
+                    heapq.heappush(
+                        inflight,
+                        (
+                            contact.end_us,
+                            index,
+                            spec.bundle_id,
+                            receiver,
+                            copy.hops + 1,
+                            tokens,
+                            copy.bytes_forwarded + spec.size_bytes,
+                        ),
+                    )
+                elif receiver == spec.destination:
                     deliver_local_or_destination(
                         spec,
                         contact.end_us,
@@ -503,9 +544,7 @@ class SharedTemporalContactSimulator:
             deliveries=records,
         )
 
-    def _queue_key(
-        self, spec: SharedBundleSpec, copy: _CopyState, now_us: int
-    ) -> tuple[Any, ...]:
+    def _queue_key(self, spec: SharedBundleSpec, copy: _CopyState, now_us: int) -> tuple[Any, ...]:
         if self.routing_policy in {RoutingPolicy.FIFO, RoutingPolicy.EPIDEMIC}:
             return (copy.received_us, spec.bundle_id)
         if self.routing_policy == RoutingPolicy.RISK_PRIORITY:
@@ -586,11 +625,8 @@ def aggregate_contact_residual_units(
     for key, used in result.contact_used_bytes.items():
         restored = 0
         if replace_class is not None:
-            restored = result.contact_used_bytes_by_class.get(key, {}).get(
-                replace_class.value, 0
-            )
+            restored = result.contact_used_bytes_by_class.get(key, {}).get(replace_class.value, 0)
         residual[key] = (
-            max(0, result.contact_capacity_bytes[key] - used + restored)
-            // transfer_size_bytes
+            max(0, result.contact_capacity_bytes[key] - used + restored) // transfer_size_bytes
         )
     return residual

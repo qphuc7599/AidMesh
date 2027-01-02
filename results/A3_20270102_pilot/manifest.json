@@ -1,0 +1,22 @@
+{
+ "mode": "pilot",
+ "code": "26f6a492bbb3eb2b23af07290e5858993f6ec23a",
+ "prereg": "2ce00785447c1404eff9af3229ed9d7e4788a2cd",
+ "host": "lab-win-01",
+ "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+ "ram": 16873545728,
+ "os": "Windows-11-10.0.26300-SP0",
+ "python": "3.12.14",
+ "numpy": "2.5.1",
+ "pandas": "2.3.3",
+ "psutil": "7.2.2",
+ "input_inventory": "d93f07ac6566d62d87b24dd2a964e90f2876c540d94786a96827631035e46418",
+ "start": "2027-01-01T18:08:23.312103+00:00",
+ "workers": 1,
+ "expected": 7,
+ "command": "python -m scripts.run-matched-trace pilot DATA_ROOT NEW_OUTPUT 1",
+ "finished": "2027-01-01T18:08:25.859970+00:00",
+ "actual": 7,
+ "failed": [],
+ "peak_worker_bytes": 195268608
+}
