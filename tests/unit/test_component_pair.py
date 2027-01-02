@@ -8,7 +8,10 @@ import numpy as np
 
 
 def test_component_evidence():
-    base = Path(__file__).resolve().parents[2] / "results/C4_20270102_pair1"
+    base = Path(__file__).resolve().parents[2] / "results/C4_20270102_pair2"
+    first = json.loads((base.parent / "C4_20270102_pair1/trials.json").read_text())
+    assert len(first) == 20
+    assert [(r["system"], r["trial"]) for r in first if r["verify_ms"] == 0] == [("PaxPay", 5)]
     sums = (base / "SHA256SUMS").read_text().splitlines()
     assert {line.split()[1] for line in sums} == {"manifest.json", "trials.json"}
     for line in sums:

@@ -54,7 +54,9 @@ def main(root, repo, go, tmp, out):
     meta = dict(
         code=git(".", "rev-parse", "HEAD"),
         source=head,
-        prereg="872ba36",
+        prereg=git(".", "rev-parse", "872ba36"),
+        amendment=git(".", "rev-parse", "de5e299"),
+        timer="QueryPerformanceCounter / Node performance.now",
         start=now(),
         cpu=platform.processor(),
         host="lab-win-01",
@@ -80,7 +82,7 @@ def main(root, repo, go, tmp, out):
     src = (
         f.read_text()
         .split('log.Info().Msg("benchmark verification")')[0]
-        .replace('"math"', '"fmt"')
+        .replace('"math"', '"fmt"\n"syscall"\n"unsafe"')
         .replace(
             "func BenchmarkPrimitives() {", "func BenchmarkPrimitives() {\n setupStart:=time.Now()"
         )
@@ -92,16 +94,27 @@ def main(root, repo, go, tmp, out):
     if err!=nil {panic(err)}
     if err=groth16.Verify(proof,zk_vk,pub);err!=nil {panic(err)}
     fmt.Printf("SETUP %d\\n",time.Since(setupStart).Nanoseconds())
+    kernel:=syscall.NewLazyDLL("kernel32.dll")
+    freq:=kernel.NewProc("QueryPerformanceFrequency")
+    counter:=kernel.NewProc("QueryPerformanceCounter")
+    var hz int64
+    if ok,_,_:=freq.Call(uintptr(unsafe.Pointer(&hz)));ok==0 || hz<=0 {panic("frequency")}
+    tick:=func() int64 {
+        var current int64
+        if ok,_,_:=counter.Call(uintptr(unsafe.Pointer(&current)));ok==0 {panic("clock")}
+        return current
+    }
+    ns:=func(t int64) int64 {return int64(float64(t)*1e9/float64(hz))}
     for i:=0;i<10;i++ {
-        start:=time.Now()
+        start:=tick()
         proof,err=groth16.Prove(ccs,zk_pk,witness)
         if err!=nil {panic(err)}
-        mid:=time.Now()
+        mid:=tick()
         if err=groth16.Verify(proof,zk_vk,pub);err!=nil {panic(err)}
-        elapsed:=time.Since(mid)
+        elapsed:=tick()-mid
         buf:=new(bytes.Buffer)
         if _,err=proof.WriteTo(buf);err!=nil {panic(err)}
-        fmt.Printf("ROW %d %d %d %d\\n", i,mid.Sub(start).Nanoseconds(),elapsed.Nanoseconds(),buf.Len())
+        fmt.Printf("ROW %d %d %d %d\\n", i,ns(mid-start),ns(elapsed),buf.Len())
     }
 }
 """
